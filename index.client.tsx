@@ -2,10 +2,13 @@ import type { PluginClientContext } from "@getpaseo/plugin/client";
 import { createFocusCheck } from "./client/focus";
 import { createSoundPlayer } from "./client/player";
 import { soundSettingsPage } from "./client/settings/common";
+import { requestRuleTab } from "./client/settings/rules-page";
 import { requestSettingsTab, SettingsTabs } from "./client/settings/tabs";
 import { updateSettings } from "./client/settings-store";
 import { watchAgents } from "./client/watcher";
 import { SOUND_EVENTS } from "./shared/events";
+import { muteProject, unmuteProject } from "./shared/rule-actions";
+import { defaultSoundOf } from "./shared/rules";
 
 const SETTINGS_ID = "sounds";
 
@@ -26,7 +29,7 @@ export default function contribute(client: PluginClientContext) {
     icon: "Volume2",
     context: "global",
     onSelect({ openSettings }) {
-      requestSettingsTab("general");
+      requestSettingsTab("sounds");
       openSettings(SETTINGS_ID);
     },
   });
@@ -37,7 +40,8 @@ export default function contribute(client: PluginClientContext) {
     icon: "FolderGit2",
     context: "global",
     onSelect({ openSettings }) {
-      requestSettingsTab("projects");
+      requestRuleTab("projects");
+      requestSettingsTab("rules");
       openSettings(SETTINGS_ID);
     },
   });
@@ -48,17 +52,7 @@ export default function contribute(client: PluginClientContext) {
     icon: "VolumeX",
     context: "workspace",
     async onSelect({ rpc, workspace }) {
-      await updateSettings(rpc, (current) => ({
-        ...current,
-        projectRules: {
-          ...current.projectRules,
-          [workspace.projectId]: {
-            name: workspace.projectDisplayName,
-            events: current.projectRules[workspace.projectId]?.events ?? {},
-            mode: "muted",
-          },
-        },
-      }));
+      await updateSettings(rpc, (current) => muteProject(current, workspace.projectId, workspace.projectDisplayName));
       player.invalidate();
     },
   });
@@ -69,15 +63,7 @@ export default function contribute(client: PluginClientContext) {
     icon: "Volume2",
     context: "workspace",
     async onSelect({ rpc, workspace }) {
-      await updateSettings(rpc, (current) => {
-        const rule = current.projectRules[workspace.projectId];
-        if (!rule || rule.mode !== "muted") return current;
-        const projectRules = { ...current.projectRules };
-        // A muted rule with no custom sounds was only a mute; drop it entirely.
-        if (Object.keys(rule.events).length === 0) delete projectRules[workspace.projectId];
-        else projectRules[workspace.projectId] = { ...rule, mode: "custom" };
-        return { ...current, projectRules };
-      });
+      await updateSettings(rpc, (current) => unmuteProject(current, workspace.projectId));
       player.invalidate();
     },
   });
@@ -90,7 +76,7 @@ export default function contribute(client: PluginClientContext) {
     async onSelect() {
       const settings = await player.readSettings();
       await player.play(
-        settings?.events.finished.sound ?? SOUND_EVENTS.finished.defaultSound,
+        settings ? defaultSoundOf(settings, "finished") : SOUND_EVENTS.finished.defaultSound,
         settings?.volume ?? 70,
         Boolean(settings?.pauseMedia && settings.events.finished.pauseMedia),
       );

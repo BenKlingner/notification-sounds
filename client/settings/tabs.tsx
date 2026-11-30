@@ -2,21 +2,20 @@ import { Icon } from "@getpaseo/plugin/client/ui";
 import { type ComponentType, useEffect, useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { SoundSettingsPageProps } from "./common";
-import { AboutPage } from "./about-page";
-import { EventsPage } from "./events-page";
-import { GeneralPage } from "./general-page";
 import { LibraryPage } from "./library-page";
-import { createRulesPage } from "./rules-page";
+import { PacksPage } from "./packs-page";
+import { RulesPage } from "./rules-page";
+import { SettingsPage } from "./settings-page";
+import { SoundsPage } from "./sounds-page";
 
-export type SettingsTabId = "general" | "events" | "projects" | "providers" | "library" | "about";
+export type SettingsTabId = "sounds" | "packs" | "rules" | "library" | "settings";
 
 const TABS: { id: SettingsTabId; title: string; icon: string; Page: ComponentType<SoundSettingsPageProps> }[] = [
-  { id: "general", title: "General", icon: "Volume2", Page: GeneralPage },
-  { id: "events", title: "Events", icon: "BellRing", Page: EventsPage },
-  { id: "projects", title: "Projects", icon: "FolderGit2", Page: createRulesPage("project") },
-  { id: "providers", title: "Providers", icon: "Bot", Page: createRulesPage("provider") },
+  { id: "sounds", title: "Sounds", icon: "BellRing", Page: SoundsPage },
+  { id: "packs", title: "Packs", icon: "Library", Page: PacksPage },
+  { id: "rules", title: "Rules", icon: "SlidersHorizontal", Page: RulesPage },
   { id: "library", title: "Sound library", icon: "Music", Page: LibraryPage },
-  { id: "about", title: "About", icon: "Info", Page: AboutPage },
+  { id: "settings", title: "Settings", icon: "Settings", Page: SettingsPage },
 ];
 
 // Settings screens take no params, so a Command Center item records the tab it wants here
@@ -33,7 +32,7 @@ export function requestSettingsTab(tab: SettingsTabId) {
 export function SettingsTabs(props: SoundSettingsPageProps) {
   const { theme, layout } = props;
   const [tab, setTab] = useState<SettingsTabId>(() => {
-    const initial = requestedTab ?? "general";
+    const initial = requestedTab ?? "sounds";
     requestedTab = null;
     return initial;
   });

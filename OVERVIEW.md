@@ -1,10 +1,16 @@
 Notification sounds plays a sound inside the Paseo app when something happens to one of your agents. Each event can have its own sound, picked from built-in sounds or from audio files you add. It does not depend on the operating system's notification sound, so it also works where Paseo's built-in notification sound stays silent, such as GNOME on Linux.
 
-Open Settings, Plugins, Notification sounds to configure it. The page has six tabs: General, Events, Projects, Providers, Sound library, and About. About shows the plugin version, author, source and support links, and sound credits. You can also reach the settings from the Command Center with "Notification sounds: settings" and "Notification sounds: project rules".
+Open Settings, Plugins, Notification sounds to configure it. The page has five tabs: Sounds, Packs, Rules, Sound library, and Settings. Settings also holds the About section with the plugin version, author, source and support links, and sound credits. You can also reach the settings from the Command Center with "Notification sounds: settings" and "Notification sounds: project rules".
+
+## Sound packs
+
+A sound pack sets the sound for every event at once. Eight packs are built in: Default, Subtle, Musical, Retro arcade, Sci-fi, Voices, Classic synth, and Minimal. Each has a "Play through" button that plays all of its sounds in turn. New users see a one-time card that suggests picking a pack.
+
+On the Packs tab you can use a pack everywhere, or apply it to a project, a group of projects, or a provider. Packs stay linked: edit a pack and every place that uses it changes. Make your own pack from scratch, duplicate a built-in one, or save your current sounds as a pack. Deleting a pack that is in use asks first; the places that used it fall back to their next layer.
 
 ## Events
 
-Each event can be turned on or off and given its own sound, with a preview button.
+The Sounds tab shows the pack used everywhere and every event, grouped into Needs you, Done, and More events. Each event can be turned on or off and given its own sound instead of the pack's, with a preview button.
 
 - Agent finished: an agent completes its turn and is waiting for you. On by default.
 - Agent failed: an agent stops because of an error. On by default.
@@ -15,7 +21,7 @@ Each event can be turned on or off and given its own sound, with a preview butto
 
 Subagents started by other agents are ignored unless you turn on "Include subagents". A repeat limit keeps several agents that finish together from playing the same sound many times.
 
-By default, no sound plays for the agent you are looking at while the Paseo app is in front, the same rule Paseo uses for its own notifications. Turn off "Stay quiet for the agent you're viewing" in the General tab to hear every sound. The check runs on each device, so a phone or second computer that is not showing that agent still plays.
+By default, no sound plays for the agent you are looking at while the Paseo app is in front, the same rule Paseo uses for its own notifications. Turn off "Stay quiet for the agent you're viewing" in the Settings tab to hear every sound. The check runs on each device, so a phone or second computer that is not showing that agent still plays.
 
 ## With Paseo notifications
 
@@ -26,11 +32,11 @@ Paseo 0.18 added its own notifications, configured per device in Settings, Notif
 - Paseo also notifies when a terminal needs input or finishes. The plugin API does not expose terminal events, so this plugin has no sounds for them.
 - Paseo can push notifications to a phone while the app is closed. This plugin only plays while the app is open.
 
-## Project and provider rules
+## Rules
 
-Rules change the sounds for one project or one agent provider, such as Claude Code or Codex. A rule either mutes every sound, or sets custom sounds for any events you choose; events you leave alone use the next layer. A project rule wins over a provider rule, which wins over the default sound for the event. A project rule covers every workspace and worktree in that project.
+Rules change the sounds for one project, a group of projects, or one agent provider, such as Claude Code or Codex. A rule uses a sound pack, sets sounds for the events you choose, or mutes every sound. With a pack, single events can still get their own sound. Events a rule leaves alone use the next layer. A project rule wins over its group, a group wins over a provider rule, and a provider rule wins over the Sounds tab. A project rule covers every workspace and worktree in that project, and a project can be in one group.
 
-The Projects and Providers tabs list everything on the host with a short summary, such as "Default", "Muted", or "2 custom sounds". Select one to expand its settings in place. From a workspace, the Command Center items "Notification sounds: mute this project" and "Notification sounds: unmute this project" do the same without opening settings.
+The Rules tab switches between Projects, Groups, and Providers and lists only the rules you have made, each with a short summary such as "Subtle", "Muted", or "2 custom sounds". Use "Add project rule", "Add provider rule", or "New group" to make one, and select a rule to edit it in place. From a workspace, the Command Center items "Notification sounds: mute this project" and "Notification sounds: unmute this project" do the same without opening settings.
 
 ## Sounds
 
@@ -44,7 +50,7 @@ Your own sounds live in the sound folder, `notification-sounds` inside the Paseo
 
 ## Pausing other media
 
-Turn on "Allow sounds to pause media" in the General tab to let notifications pause music and videos while they play, then resume them afterward. Turning it on reveals a switch for each event, on by default, so you can pause for "Agent finished" but not for "Agent failed", for example. These per-event choices apply to every project and provider; rules change only which sound plays. Players that were already paused are left alone. The plugin attempts to resume only players it successfully paused that are still paused afterward. It cannot distinguish every manual playback change or player restart during a notification. Overlapping sounds share a pause; a disconnected client’s hold expires after one minute. It acts on the computer running the Paseo daemon, even when you listen to the notification on a different device. The setting shows how many supported media players it can see. Up to 16 players are controlled per notification. Media may remain paused while a sound waits behind other Paseo audio.
+Turn on "Allow sounds to pause media" in the Settings tab to let notifications pause music and videos while they play, then resume them afterward. Turning it on reveals a switch for each event, on by default, so you can pause for "Agent finished" but not for "Agent failed", for example. These per-event choices apply to every project and provider; rules change only which sound plays. Players that were already paused are left alone. The plugin attempts to resume only players it successfully paused that are still paused afterward. It cannot distinguish every manual playback change or player restart during a notification. Overlapping sounds share a pause; a disconnected client’s hold expires after one minute. It acts on the computer running the Paseo daemon, even when you listen to the notification on a different device. The setting shows how many supported media players it can see. Up to 16 players are controlled per notification. Media may remain paused while a sound waits behind other Paseo audio.
 
 - **Linux:** Requires `gdbus`, a logged-in desktop session, and MPRIS players, such as most browsers, Spotify, and VLC.
 - **Windows:** Requires Windows 10 version 1809 or later (including Windows 11), Windows PowerShell 5.1, and a logged-in desktop session. Controls apps that expose Windows media controls. If an app exposes multiple sessions with the same identifier, those sessions are skipped to avoid controlling the wrong one. With media pausing on, each notification starts several PowerShell processes first, so its sound can be delayed by a few seconds, or longer on a busy computer.

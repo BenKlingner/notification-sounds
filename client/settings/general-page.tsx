@@ -4,10 +4,9 @@ import { useQuery } from "@tanstack/react-query";
 import { View } from "react-native";
 import { SOUND_EVENTS, SOUND_EVENT_IDS } from "../../shared/events";
 import { mediaStatusRpc } from "../../shared/rpc";
-import type { SoundSettingsPageProps } from "./common";
+import { PageIntro, type SoundSettingsPageProps } from "./common";
 
-const PAUSE_MEDIA_HINT =
-  "Pauses music and videos on the computer running Paseo while a sound plays, then resumes them. Choose the events below. Works with Linux media players. Windows media players, and Apple Music or Spotify on macOS, are also supported but have not been tested on real machines yet. Media also pauses while a sound waits in Paseo’s audio queue.";
+const PAUSE_MEDIA_HINT = "Pauses music and videos on the computer running Paseo while a sound plays.";
 
 function usePauseMediaHint(enabled: boolean): string {
   const getStatus = useRpc(mediaStatusRpc);
@@ -38,7 +37,7 @@ const COOLDOWN_OPTIONS = [
   { label: "10 seconds", value: "10000" },
 ];
 
-export function GeneralPage({ values, save, layout }: SoundSettingsPageProps) {
+export function GeneralPage({ values, save, layout, theme }: SoundSettingsPageProps) {
   const pauseMediaHint = usePauseMediaHint(values.pauseMedia);
   return (
     <View style={{ gap: layout.compact ? 16 : 24 }}>
@@ -46,20 +45,20 @@ export function GeneralPage({ values, save, layout }: SoundSettingsPageProps) {
         <SettingsCard>
           <SettingsSwitch
             label="Play notification sounds"
-            hint="Plays on every device where the Paseo app is open and connected to this host. To avoid hearing two sounds, turn off Play sound in Paseo's Settings, Notifications."
+            hint="On every device with Paseo open. Turn off Play sound in Paseo's Notifications settings to avoid hearing two sounds."
             value={values.enabled}
             onValueChange={(enabled) => save({ ...values, enabled })}
           />
           <SettingsSelect
             label="Volume"
-            hint="Applies to built-in sounds, PCM/32-bit float WAV, and MP3 without CRC protection. Other formats play at their recorded level."
+            hint="Built-in sounds and most WAV and MP3 files follow this; other files play at their recorded level."
             value={String(values.volume)}
             options={VOLUME_OPTIONS}
             onValueChange={(volume) => save({ ...values, volume: Number(volume) })}
           />
           <SettingsSelect
             label="Repeat limit"
-            hint="Minimum gap between two plays of the same sound, so a burst of agents plays once."
+            hint="When several agents finish together, play the sound once."
             value={String(values.cooldownMs)}
             options={COOLDOWN_OPTIONS}
             onValueChange={(cooldown) => save({ ...values, cooldownMs: Number(cooldown) })}
@@ -72,13 +71,13 @@ export function GeneralPage({ values, save, layout }: SoundSettingsPageProps) {
           />
           <SettingsSwitch
             label="Include subagents"
-            hint="Also play sounds for agents started by other agents."
+            hint="Also play sounds for agents that other agents start."
             value={values.includeSubagents}
             onValueChange={(includeSubagents) => save({ ...values, includeSubagents })}
           />
           <SettingsSwitch
             label="Stay quiet for the agent you're viewing"
-            hint="Skips sounds for the agent open on screen while the Paseo app is in front, as Paseo's own notifications do. Other devices still play."
+            hint="No sound for the agent on screen while Paseo is in front. Other devices still play."
             value={values.skipFocusedAgent}
             onValueChange={(skipFocusedAgent) => save({ ...values, skipFocusedAgent })}
           />
@@ -86,6 +85,9 @@ export function GeneralPage({ values, save, layout }: SoundSettingsPageProps) {
       </SettingsSection>
       {values.pauseMedia ? (
         <SettingsSection title="Pause media for">
+          <PageIntro theme={theme}>
+            Works with Linux media players. Windows media players, and Apple Music or Spotify on macOS, are supported but not yet tested on real machines. Media also pauses while a sound waits in Paseo's audio queue.
+          </PageIntro>
           <SettingsCard>
             {SOUND_EVENT_IDS.map((id) => {
               const event = values.events[id];
@@ -93,11 +95,7 @@ export function GeneralPage({ values, save, layout }: SoundSettingsPageProps) {
                 <SettingsSwitch
                   key={id}
                   label={SOUND_EVENTS[id].label}
-                  hint={
-                    event.enabled
-                      ? "Applies in every project and for every provider."
-                      : "This event's sound is off on the Events tab."
-                  }
+                  hint={event.enabled ? undefined : "This event is off on the Sounds tab."}
                   value={event.pauseMedia}
                   disabled={!event.enabled}
                   onValueChange={(pauseMedia) =>

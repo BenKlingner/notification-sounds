@@ -1,6 +1,6 @@
 import type { PluginClientContext } from "@getpaseo/plugin/client";
 import type { SoundEventId } from "../shared/events";
-import { resolveSound } from "../shared/rules";
+import { resolveSound, usesProjectContext } from "../shared/rules";
 import type { SoundPlayer } from "./player";
 
 const PARENT_AGENT_ID_LABEL = "paseo.parent-agent-id";
@@ -134,7 +134,7 @@ export function watchAgents(
     if (agent.subagent && !settings.includeSubagents) return;
     if (settings.skipFocusedAgent && isViewingAgent(agent.id)) return;
     let projectId: string | null = null;
-    if (Object.keys(settings.projectRules).length) {
+    if (usesProjectContext(settings)) {
       try {
         projectId = await projectIdOf(agent.workspaceId, agent.cwd);
       } catch {

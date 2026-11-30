@@ -1,0 +1,59 @@
+{
+  "enabled": true,
+  "volume": 50,
+  "includeSubagents": false,
+  "pauseMedia": true,
+  "cooldownMs": 1500,
+  "events": {
+    "finished": {
+      "enabled": true,
+      "sound": "bundled:UI/Bright synth completion arpeggio",
+      "pauseMedia": true
+    },
+    "error": {
+      "enabled": true,
+      "sound": "bundled:Sci-Fi/Warbling alien bird call",
+      "pauseMedia": true
+    },
+    "permission": {
+      "enabled": true,
+      "sound": "bundled:Sci-Fi/Warbling space synth impulse",
+      "pauseMedia": true
+    },
+    "question": {
+      "enabled": true,
+      "sound": "bundled:Game/Retro arcade menu close",
+      "pauseMedia": true
+    },
+    "plan": {
+      "enabled": true,
+      "sound": "bundled:Game/Retro arcade menu close",
+      "pauseMedia": true
+    },
+    "turnStarted": {
+      "enabled": true,
+      "sound": "bundled:Whooshes/Quick paper swipe whoosh",
+      "pauseMedia": false
+    },
+    "agentCreated": {
+      "enabled": true,
+      "sound": "bundled:Sci-Fi/Squelchy electronic stutter glitch",
+      "pauseMedia": false
+    },
+    "agentArchived": {
+      "enabled": true,
+      "sound": "bundled:UI/Shimmering task completed chord",
+      "pauseMedia": false
+    }
+  },
+  "favorites": [
+    "bundled:UI/High electronic double chirp",
+    "bundled:UI/Shimmering task completed chord",
+    "bundled:Game/Descending arcade defeat fanfare",
+    "bundled:Game/Retro arcade menu close",
+    "bundled:Sci-Fi/Warbling space synth impulse",
+    "bundled:Sci-Fi/Squelchy electronic stutter glitch"
+  ],
+  "projectRules": {},
+  "providerRules": {}
+}
