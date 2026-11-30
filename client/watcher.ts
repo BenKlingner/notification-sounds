@@ -22,6 +22,7 @@ interface WatchedAgent {
 }
 
 interface AgentState {
+  id: string;
   status: string;
   attentionKey: string | null;
   pendingIds: Set<string>;
@@ -34,6 +35,7 @@ interface AgentState {
 
 function stateOf(agent: WatchedAgent): AgentState {
   return {
+    id: agent.id,
     status: agent.status,
     attentionKey: agent.requiresAttention
       ? `${agent.attentionReason ?? ""}:${agent.attentionTimestamp ?? ""}`
@@ -71,8 +73,13 @@ function diff(previous: AgentState | undefined, agent: WatchedAgent, next: Agent
 /**
  * Observes the selected host's agent directory and plays the configured sound for each event.
  * The first snapshot, and the fresh snapshot after a reconnect, only set the baseline.
+ * `isViewingAgent` reports whether the user is looking at an agent on this device right now.
  */
-export function watchAgents(client: PluginClientContext, player: SoundPlayer): () => void {
+export function watchAgents(
+  client: PluginClientContext,
+  player: SoundPlayer,
+  isViewingAgent: (agentId: string) => boolean = () => false,
+): () => void {
   const lifetime = new AbortController();
   const agents = new Map<string, AgentState>();
   const lastPlayed = new Map<string, number>();
@@ -125,6 +132,7 @@ export function watchAgents(client: PluginClientContext, player: SoundPlayer): (
     const settings = await player.readSettings();
     if (!settings?.enabled || lifetime.signal.aborted) return;
     if (agent.subagent && !settings.includeSubagents) return;
+    if (settings.skipFocusedAgent && isViewingAgent(agent.id)) return;
     let projectId: string | null = null;
     if (Object.keys(settings.projectRules).length) {
       try {

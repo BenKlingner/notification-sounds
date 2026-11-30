@@ -15,6 +15,17 @@ Each event can be turned on or off and given its own sound, with a preview butto
 
 Subagents started by other agents are ignored unless you turn on "Include subagents". A repeat limit keeps several agents that finish together from playing the same sound many times.
 
+By default, no sound plays for the agent you are looking at while the Paseo app is in front, the same rule Paseo uses for its own notifications. Turn off "Stay quiet for the agent you're viewing" in the General tab to hear every sound. The check runs on each device, so a phone or second computer that is not showing that agent still plays.
+
+## With Paseo notifications
+
+Paseo 0.18 added its own notifications, configured per device in Settings, Notifications. They work alongside this plugin and do not replace it:
+
+- If Paseo's "Play sound" switch is on, a desktop notification plays the operating system's sound as well as this plugin's sound. Turn off "Play sound" to hear only the plugin. Plugins cannot read or change Paseo's notification settings, so this is a manual step.
+- Paseo's "Agent needs permission" covers approvals, plans, and questions together. This plugin gives each of them its own sound.
+- Paseo also notifies when a terminal needs input or finishes. The plugin API does not expose terminal events, so this plugin has no sounds for them.
+- Paseo can push notifications to a phone while the app is closed. This plugin only plays while the app is open.
+
 ## Project and provider rules
 
 Rules change the sounds for one project or one agent provider, such as Claude Code or Codex. A rule either mutes every sound, or sets custom sounds for any events you choose; events you leave alone use the next layer. A project rule wins over a provider rule, which wins over the default sound for the event. A project rule covers every workspace and worktree in that project.
@@ -45,7 +56,7 @@ If media control is unavailable or denied, notification sounds still play. Windo
 
 Requires Paseo 0.13.0 or later. Browsers may require a click or a sound preview before allowing audio. Custom audio is transferred from the daemon to the connected client for playback; the plugin does not send it to third-party services.
 
-Sounds play on every device where the Paseo app is open and connected to the host, including phones. Nothing plays while the app is closed or suspended. Settings are shared by every client of the host. Sounds are queued with other Paseo audio, such as voice playback, and play in order. Adding files by path and opening the sound folder act on the machine running the daemon.
+Sounds play on every device where the Paseo app is open and connected to the host, including phones. Nothing plays while the app is closed or suspended; use Paseo's own notifications for that. Settings are shared by every client of the host. Sounds are queued with other Paseo audio, such as voice playback, and play in order. Adding files by path and opening the sound folder act on the machine running the daemon.
 
 ## Bug reports and feature requests
 

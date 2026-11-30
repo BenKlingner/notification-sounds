@@ -46,7 +46,7 @@ export function GeneralPage({ values, save, layout }: SoundSettingsPageProps) {
         <SettingsCard>
           <SettingsSwitch
             label="Play notification sounds"
-            hint="Plays on every device where the Paseo app is open and connected to this host."
+            hint="Plays on every device where the Paseo app is open and connected to this host. To avoid hearing two sounds, turn off Play sound in Paseo's Settings, Notifications."
             value={values.enabled}
             onValueChange={(enabled) => save({ ...values, enabled })}
           />
@@ -75,6 +75,12 @@ export function GeneralPage({ values, save, layout }: SoundSettingsPageProps) {
             hint="Also play sounds for agents started by other agents."
             value={values.includeSubagents}
             onValueChange={(includeSubagents) => save({ ...values, includeSubagents })}
+          />
+          <SettingsSwitch
+            label="Stay quiet for the agent you're viewing"
+            hint="Skips sounds for the agent open on screen while the Paseo app is in front, as Paseo's own notifications do. Other devices still play."
+            value={values.skipFocusedAgent}
+            onValueChange={(skipFocusedAgent) => save({ ...values, skipFocusedAgent })}
           />
         </SettingsCard>
       </SettingsSection>

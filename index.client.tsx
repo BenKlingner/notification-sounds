@@ -1,4 +1,5 @@
 import type { PluginClientContext } from "@getpaseo/plugin/client";
+import { createFocusCheck } from "./client/focus";
 import { createSoundPlayer } from "./client/player";
 import { soundSettingsPage } from "./client/settings/common";
 import { requestSettingsTab, SettingsTabs } from "./client/settings/tabs";
@@ -10,7 +11,7 @@ const SETTINGS_ID = "sounds";
 
 export default function contribute(client: PluginClientContext) {
   const player = createSoundPlayer(client);
-  const stopWatching = watchAgents(client, player);
+  const stopWatching = watchAgents(client, player, createFocusCheck(client));
 
   client.addSettingsScreen({
     id: SETTINGS_ID,
