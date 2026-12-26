@@ -42,6 +42,10 @@ export const SoundSettingsSchema = z.object({
   /** 0 to 100. Applies to built-in sounds, PCM WAV, and MP3; other formats play as recorded. */
   volume: z.number().int().min(0).max(100).default(70),
   includeSubagents: z.boolean().default(false),
+  /** Wait to play the finished sound while an agent is still waiting on other agents
+   *  (`waitingOn > 0` or a queued follow-up turn). Errors, permissions, questions, and plans
+   *  still play immediately. */
+  skipWaitingAgents: z.boolean().default(true),
   /** Stay silent for the agent the user is looking at in a foreground app, as Paseo's own
    *  notifications do. Checked on each device, so another device still plays. */
   skipFocusedAgent: z.boolean().default(true),
