@@ -13,7 +13,7 @@ Each event can be turned on or off and given its own sound, with a preview butto
 - Plan ready: an agent proposes a plan for you to approve. On by default.
 - Agent started working, agent created, and agent archived. Off by default.
 
-Subagents started by other agents are ignored unless you turn on "Include subagents". A repeat limit keeps several agents that finish together from playing the same sound many times.
+Subagents started by other agents are ignored unless you turn on "Include subagents". By default, an agent that finishes a turn while still waiting on other agents does not play the finished sound until those agents have settled; turn off "Stay quiet while waiting on other agents" in the General tab to hear every turn. Errors, permissions, questions, and plans still play right away. A repeat limit keeps several agents that finish together from playing the same sound many times.
 
 By default, no sound plays for the agent you are looking at while the Paseo app is in front, the same rule Paseo uses for its own notifications. Turn off "Stay quiet for the agent you're viewing" in the General tab to hear every sound. The check runs on each device, so a phone or second computer that is not showing that agent still plays.
 

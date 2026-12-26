@@ -77,6 +77,12 @@ export function GeneralPage({ values, save, layout }: SoundSettingsPageProps) {
             onValueChange={(includeSubagents) => save({ ...values, includeSubagents })}
           />
           <SettingsSwitch
+            label="Stay quiet while waiting on other agents"
+            hint="Waits to play the finished sound until every agent this agent is waiting on has settled. Errors, permissions, questions, and plans still play right away."
+            value={values.skipWaitingAgents}
+            onValueChange={(skipWaitingAgents) => save({ ...values, skipWaitingAgents })}
+          />
+          <SettingsSwitch
             label="Stay quiet for the agent you're viewing"
             hint="Skips sounds for the agent open on screen while the Paseo app is in front, as Paseo's own notifications do. Other devices still play."
             value={values.skipFocusedAgent}

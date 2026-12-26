@@ -17,6 +17,8 @@ interface WatchedAgent {
   attentionTimestamp?: string | null;
   archivedAt?: string | null;
   internal?: boolean;
+  waitingOn?: number;
+  nextTurnPending?: boolean;
   labels?: Record<string, string>;
   pendingPermissions?: readonly { id: string; kind: string }[];
 }
@@ -25,6 +27,7 @@ interface AgentState {
   id: string;
   status: string;
   attentionKey: string | null;
+  settledFinished: boolean;
   pendingIds: Set<string>;
   archived: boolean;
   subagent: boolean;
@@ -33,13 +36,27 @@ interface AgentState {
   cwd: string;
 }
 
+interface DiffEvent {
+  event: SoundEventId;
+  /** When set, fires only if `settings.skipWaitingAgents` matches this value. */
+  skipWaiting?: boolean;
+}
+
 function stateOf(agent: WatchedAgent): AgentState {
+  const waiting = (agent.waitingOn ?? 0) > 0 || Boolean(agent.nextTurnPending);
   return {
     id: agent.id,
     status: agent.status,
     attentionKey: agent.requiresAttention
       ? `${agent.attentionReason ?? ""}:${agent.attentionTimestamp ?? ""}`
       : null,
+    settledFinished: Boolean(
+      agent.requiresAttention &&
+        agent.attentionReason === "finished" &&
+        agent.status === "idle" &&
+        !agent.archivedAt &&
+        !waiting,
+    ),
     pendingIds: new Set((agent.pendingPermissions ?? []).map((request) => request.id)),
     archived: Boolean(agent.archivedAt),
     subagent: Boolean(agent.labels?.[PARENT_AGENT_ID_LABEL]),
@@ -50,22 +67,35 @@ function stateOf(agent: WatchedAgent): AgentState {
 }
 
 /** Compares two observations of one agent and names the events that happened between them. */
-function diff(previous: AgentState | undefined, agent: WatchedAgent, next: AgentState): SoundEventId[] {
-  const events: SoundEventId[] = [];
+function diff(previous: AgentState | undefined, agent: WatchedAgent, next: AgentState): DiffEvent[] {
+  const events: DiffEvent[] = [];
   if (!previous) {
-    if (!next.archived) events.push("agentCreated");
+    if (!next.archived) events.push({ event: "agentCreated" });
   } else {
-    if (!previous.archived && next.archived) events.push("agentArchived");
-    if (previous.status !== "running" && next.status === "running") events.push("turnStarted");
+    if (!previous.archived && next.archived) events.push({ event: "agentArchived" });
+    if (previous.status !== "running" && next.status === "running") events.push({ event: "turnStarted" });
   }
-  if (next.attentionKey && next.attentionKey !== previous?.attentionKey) {
-    if (agent.attentionReason === "finished") events.push("finished");
-    if (agent.attentionReason === "error") events.push("error");
-    // "permission" attention is reported per request below, so questions and plans differ.
+  const attentionChanged = Boolean(next.attentionKey && next.attentionKey !== previous?.attentionKey);
+  const finishedAttentionChanged = attentionChanged && agent.attentionReason === "finished";
+  const settledFinishedTriggered = Boolean(
+    next.settledFinished && (!previous?.settledFinished || next.attentionKey !== previous.attentionKey),
+  );
+  if (finishedAttentionChanged && settledFinishedTriggered) {
+    events.push({ event: "finished" });
+  } else if (finishedAttentionChanged) {
+    events.push({ event: "finished", skipWaiting: false });
+  } else if (settledFinishedTriggered) {
+    events.push({ event: "finished", skipWaiting: true });
   }
+  if (attentionChanged && agent.attentionReason === "error") {
+    events.push({ event: "error" });
+  }
+  // "permission" attention is reported per request below, so questions and plans differ.
   for (const request of agent.pendingPermissions ?? []) {
     if (previous?.pendingIds.has(request.id)) continue;
-    events.push(request.kind === "question" ? "question" : request.kind === "plan" ? "plan" : "permission");
+    events.push({
+      event: request.kind === "question" ? "question" : request.kind === "plan" ? "plan" : "permission",
+    });
   }
   return events;
 }
@@ -128,9 +158,10 @@ export function watchAgents(
     return cached;
   }
 
-  async function trigger(event: SoundEventId, agent: AgentState) {
+  async function trigger(event: SoundEventId, agent: AgentState, skipWaiting?: boolean) {
     const settings = await player.readSettings();
     if (!settings?.enabled || lifetime.signal.aborted) return;
+    if (skipWaiting !== undefined && settings.skipWaitingAgents !== skipWaiting) return;
     if (agent.subagent && !settings.includeSubagents) return;
     if (settings.skipFocusedAgent && isViewingAgent(agent.id)) return;
     let projectId: string | null = null;
@@ -167,8 +198,8 @@ export function watchAgents(
     const previous = agents.get(agent.id);
     const next = stateOf(agent);
     agents.set(agent.id, next);
-    for (const event of diff(previous, agent, next)) {
-      trigger(event, next).catch((error) => {
+    for (const { event, skipWaiting } of diff(previous, agent, next)) {
+      trigger(event, next, skipWaiting).catch((error) => {
         if (!lifetime.signal.aborted) console.warn(`[notification-sounds] ${event} sound failed`, error);
       });
     }
