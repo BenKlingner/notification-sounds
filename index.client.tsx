@@ -52,7 +52,9 @@ export default function contribute(client: PluginClientContext) {
     icon: "VolumeX",
     context: "workspace",
     async onSelect({ rpc, workspace }) {
-      await updateSettings(rpc, (current) => muteProject(current, workspace.projectId, workspace.projectDisplayName));
+      const projectId = workspace.projectId;
+      if (!projectId) return; // A workspace without a project has nothing to mute.
+      await updateSettings(rpc, (current) => muteProject(current, projectId, workspace.projectDisplayName ?? projectId));
       player.invalidate();
     },
   });
@@ -63,7 +65,9 @@ export default function contribute(client: PluginClientContext) {
     icon: "Volume2",
     context: "workspace",
     async onSelect({ rpc, workspace }) {
-      await updateSettings(rpc, (current) => unmuteProject(current, workspace.projectId));
+      const projectId = workspace.projectId;
+      if (!projectId) return;
+      await updateSettings(rpc, (current) => unmuteProject(current, projectId));
       player.invalidate();
     },
   });
